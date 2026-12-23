@@ -2,6 +2,7 @@ import { buildShow, runChecks, cables, budget } from './checks.js';
 import { CATALOG, SOFTWARE } from './catalog.js';
 import { SITE } from './site.js';
 import { KNOWLEDGE } from './knowledge.js';
+import { loadGear } from './gear.js';
 import { toGlbUrl } from './ar.js';
 import { initMap, drawShow } from './map.js';
 
@@ -11,6 +12,7 @@ const money = (n) => (n === null ? 'quote' : '$' + Math.round(n).toLocaleString(
 
 $('address').textContent = `${SITE.site.name}, ${SITE.site.address} · ${SITE.building.name} · ${SITE.floor.name} · ${SITE.space.name} · ${SITE.spike.name}`;
 
+const gearReady = loadGear(); // never rejects; planShow waits for it
 let mapReady = initMap($('map'), $('mapStatus')).then(() => true).catch((e) => { $('mapStatus').textContent = 'Map: ' + e.message; return null; });
 
 function room() {
@@ -187,6 +189,7 @@ export async function planShow(text) {
   try {
     plan = await (await fetch('/api/plan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, room: { ...room(), projection: $('projection').value } }) })).json();
   } catch (e) { plan = { fallback: true, reason: e.message }; }
+  await gearReady;
   const lux = parseFloat($('ambientLux').value);
   const show = buildShow({ ...plan.params, projection: $('projection').value, ...(Number.isFinite(lux) ? { ambientLux: lux } : {}) }, room());
   current = show;

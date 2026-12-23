@@ -158,19 +158,20 @@ export function layout(params = DEFAULT_PARAMS, room = DEFAULT_ROOM) {
     }
     items.push({ id: 'foh', label: 'FOH table (media server, mixer)', x: 1.2, y: fohY, z: 0, w: 1.8, d: 0.75, h: 0.75 });
   }
+  const { speaker, wash } = CATALOG;
   // Speakers on tripod stands (pole from the floor to the cabinet), pairs stepped back 1.2 m.
   for (let i = 0; i < p.speakers; i++) {
     const sx = i % 2 === 0 ? -1 : 1;
     const sy = 0.2 + 1.2 * Math.floor(i / 2);
     items.push({ id: 'stand', label: 'Speaker stand', x: sx * (W / 2 + 0.8), y: sy, z: 0, w: 0.05, d: 0.05, h: 1.2 });
-    items.push({ id: 'speaker', label: 'Speaker', x: sx * (W / 2 + 0.8), y: sy, z: 1.2, w: 0.36, d: 0.35, h: 0.6 });
+    items.push({ id: 'speaker', label: 'Speaker', x: sx * (W / 2 + 0.8), y: sy, z: 1.2, w: speaker.w, d: speaker.d, h: speaker.h });
   }
   // LED washes sit on the deck along each side, upstage of the scrim, spread evenly.
   const rows = Math.max(1, Math.ceil(p.washes / 2));
   for (let i = 0; i < p.washes; i++) {
     const sx = i % 2 === 0 ? -1 : 1;
     const yy = 0.6 + (D - 0.9) * (Math.floor(i / 2) + 0.5) / rows;
-    items.push({ id: 'wash', label: 'LED wash', x: sx * (W / 2 - 0.2), y: yy, z: H0, w: 0.25, d: 0.2, h: 0.3 });
+    items.push({ id: 'wash', label: 'LED wash', x: sx * (W / 2 - 0.2), y: yy, z: H0, w: wash.w, d: wash.d, h: wash.h });
   }
   return { items, W, D, H0, imageW, imageH, top, throwLo, strategy, params: p, room };
 }
