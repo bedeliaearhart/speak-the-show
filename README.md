@@ -9,7 +9,7 @@ Live: https://molten-stage.vercel.app
 ## What it does
 
 1. You describe a show by voice (ElevenLabs voice agent or browser speech) or by typing.
-2. Claude picks quantities from a hand-built catalog of real gear and writes a short walkthrough.
+2. Claude picks quantities from a catalog of real gear and writes a short walkthrough.
 3. The page computes the layout, checks, cable schedule and budget from the catalog, never from the model.
 4. You see it four ways: a true-scale 3D model, phone AR, a 2.5D plan view, and an ArcGIS 3D scene at the venue on floor 2.
 5. A Specs toggle shows size, weight and power on each piece.
@@ -19,8 +19,8 @@ Checks: projector throw against room depth, image brightness against room light,
 ## What is real and what is not
 
 - AR is aligned by hand to a taped spike mark, unanchored to GPS. GPS anchoring needs a native app (ArcGIS WorldScaleSceneView or Niantic VPS).
-- The catalog is typed in by hand from manufacturer sheets and public rental listings.
-- Prices come from public listings and campus rate sheets. Show-grade gear and HOLOGAUZE are quote only.
+- The 8 build items (deck, truss, scrim, backdrop, projector, lens, speaker, wash) can come from the gear list when the server has `GEAR_URL` and `GEAR_KEY` set. Otherwise the page uses the built-in catalog, typed in by hand from the manufacturer sheets and public rental listings it names.
+- Prices are still the public listings and campus rate sheets named in the catalog, and need a real quote. Show-grade gear and HOLOGAUZE are quote only.
 - The scrim price is a generic white scrim listing standing in for holo gauze.
 - Brightness is lumens over image area against the room light you enter, before screen gain.
 - Power uses the 80 percent rule on 20 A circuits. An electrician confirms the real circuits.
@@ -42,5 +42,5 @@ Checks: projector throw against room depth, image brightness against room light,
 ## Run the tests
 
 ```bash
-node --test checks.test.mjs
+node --test checks.test.mjs gear.test.mjs
 ```
