@@ -1,8 +1,8 @@
 // Turns a spoken show concept into stage parameters plus a short walkthrough.
 import { knowledgeText } from '../knowledge.js';
 const CLAUDE_KEY = process.env.ANTHROPIC_API_KEY || process.env.Molton_Hackathon_Claude_Key;
-// User-scoped keys must name a workspace. The workspace ID is not a secret.
-const WORKSPACE = process.env.ANTHROPIC_WORKSPACE_ID || 'wrkspc_016hBkfHDyJoWCTFBYPhAfup';
+// Only a key scoped to the whole organization must name a workspace. The workspace ID is not a secret.
+const WORKSPACE = process.env.ANTHROPIC_WORKSPACE_ID;
 // The numbers (layout, checks, cables, budget) are computed in checks.js from the catalog,
 // so Claude chooses quantities and explains, never prices or specs.
 const SYSTEM = `You are an A2 and technical director helping plan a small indoor festival stage

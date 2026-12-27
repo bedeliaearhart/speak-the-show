@@ -1,7 +1,7 @@
 // Smoke test: proves the Claude key works server-side and reports which keys exist.
 const CLAUDE_KEY = process.env.ANTHROPIC_API_KEY || process.env.Molton_Hackathon_Claude_Key;
-// User-scoped keys must name a workspace. The workspace ID is not a secret.
-const WORKSPACE = process.env.ANTHROPIC_WORKSPACE_ID || 'wrkspc_016hBkfHDyJoWCTFBYPhAfup';
+// Only a key scoped to the whole organization must name a workspace. The workspace ID is not a secret.
+const WORKSPACE = process.env.ANTHROPIC_WORKSPACE_ID;
 export default async function handler(req, res) {
   const out = {
     anthropicKey: Boolean(CLAUDE_KEY),
