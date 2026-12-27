@@ -1,7 +1,7 @@
 // Reads phone photos of the room (one per wall plus the ceiling) and returns size estimates and site notes.
 // Vision estimates are rough: the page labels them as estimates to confirm with a tape measure.
 const CLAUDE_KEY = process.env.ANTHROPIC_API_KEY || process.env.Molton_Hackathon_Claude_Key;
-const WORKSPACE = process.env.ANTHROPIC_WORKSPACE_ID || 'wrkspc_016hBkfHDyJoWCTFBYPhAfup';
+const WORKSPACE = process.env.ANTHROPIC_WORKSPACE_ID;
 
 const ROOM_TOOL = {
   name: 'room_survey',
