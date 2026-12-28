@@ -3,6 +3,7 @@ body { padding-bottom:120px; }
 .top { display:flex; align-items:center; justify-content:space-between; }
 button.plain { background:transparent; border-color:transparent; color:var(--text); padding:0 4px; }
 [hidden] { display:none !important; }
+main, #map + * { overflow-wrap:anywhere; }
 
 #dock { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; justify-content:space-between;
   padding:12px 20px calc(16px + env(safe-area-inset-bottom)); background:var(--panel); border-top:1px solid var(--line); }

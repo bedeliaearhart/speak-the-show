@@ -7,6 +7,8 @@ import { post } from './shows.js';
 const page = document.getElementById('page');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const fact = (a, b) => `<div class="fact"><b>${esc(a)}</b><span>${esc(b)}</span></div>`;
+// The day it was planned, in the reader's own time zone.
+const dayOf = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const ft = (m) => Math.round(m / 0.3048);
 
 function off(title, text, again) {
@@ -26,7 +28,7 @@ async function start() {
   page.innerHTML = `<header><span class="brand">Downbeat</span><span class="view">View only</span></header>
     <model-viewer id="mv" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" camera-controls environment-image="neutral" shadow-intensity="1" tone-mapping="aces" alt="The planned stage in 3D">
       <button slot="ar-button" id="arGo" hidden></button></model-viewer>
-    <main><h1>${esc(s.name)}</h1><p class="when">${esc([dayRange(s.firstDay, s.lastDay), `Planned ${dayRange(s.plannedOn)}`].filter(Boolean).join(' · '))}</p>
+    <main><h1>${esc(s.name)}</h1><p class="when">${esc([dayRange(s.firstDay, s.lastDay), `Planned ${dayRange(dayOf(s.plannedOn))}`].filter(Boolean).join(' · '))}</p>
     <div style="margin-top:8px">${fact('Stage', `${ft(show.W)} by ${ft(show.D)} ft`)}${show.room.crowd === 'standing' && people ? fact('Standing room', `about ${people}`) : ''}
     ${t && Number.isFinite(t.low) ? fact('Priced so far', `$${t.low.toLocaleString('en-US')} to $${t.high.toLocaleString('en-US')}`) + fact('Still to quote', `${t.quoteOnly} items`) : ''}</div>
     <button type="button" class="ar" id="walk">Walk it in AR</button>
