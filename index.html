@@ -4,27 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Downbeat</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Staatliches&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/shows.css">
 <style>
-  :root { --bg:#0e0f12; --panel:#181a20; --text:#eceef2; --muted:#9aa0ab; --line:#2a2d36; --accent:#00e5ff;
-          --green:#2ecc71; --amber:#f5a623; --red:#ff4d4f; }
+  :root { --bg:#0F0D0C; --panel:#161413; --raised:#1F1C1A; --text:#F0EDE5; --muted:#B5AEA4; --line:#2E2A27; --control:#756E66;
+          --accent:#E76AC7; --ink:#1A0714; --green:#7FD9A2; --amber:#E3B053; --red:#F59283;
+          --title:Staatliches,Inter,sans-serif; --mono:'DM Mono',ui-monospace,Menlo,monospace; }
   * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.45 system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); }
+  body { margin:0; font:15px/1.45 Inter, system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); }
   header { padding:16px; border-bottom:1px solid var(--line); }
-  h1 { margin:0; font-size:20px; } h2 { font-size:16px; margin:0 0 8px; }
+  h1 { margin:0; font:400 24px/1 var(--title); letter-spacing:.02em; } h2 { font:400 24px/1.1 var(--title); letter-spacing:.01em; margin:0 0 10px; }
   .sub { color:var(--muted); font-size:13px; }
   main { display:grid; gap:12px; padding:12px 16px 40px; max-width:1200px; margin:0 auto; }
   @media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; } .wide { grid-column: 1 / -1; } }
-  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; min-width:0; }
-  textarea, input, select { width:100%; background:#0b0c0f; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px; font:inherit; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:16px; min-width:0; }
+  textarea, input, select { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--control); border-radius:4px; padding:10px; min-height:44px; font:inherit; font-size:16px; }
   textarea { min-height:70px; }
   .row { display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:8px; margin:8px 0; }
   label { font-size:12px; color:var(--muted); }
-  button { font:inherit; padding:10px 14px; border-radius:8px; border:0; background:var(--accent); color:#000; font-weight:600; cursor:pointer; }
-  button.secondary { background:#2a2d36; color:var(--text); }
+  button { font:inherit; min-height:44px; padding:10px 16px; border-radius:4px; border:1px solid var(--accent); background:var(--accent); color:var(--ink); font-weight:600; cursor:pointer; }
+  button.secondary { background:transparent; border-color:var(--control); color:var(--text); }
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
   button:disabled { opacity:0.4; cursor:default; }
   .btns { display:flex; gap:8px; flex-wrap:wrap; }
-  model-viewer { width:100%; height:360px; background:#000; border-radius:8px; }
-  #map { width:100%; height:360px; border-radius:8px; background:#000; }
+  model-viewer { width:100%; height:360px; background:#000; border-radius:4px; }
+  #map { width:100%; height:360px; border-radius:4px; background:#000; }
   table { width:100%; border-collapse:collapse; font-size:13px; }
   th, td { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
   .scroll { overflow-x:auto; }
@@ -34,12 +38,12 @@
   .steps li { margin-bottom:6px; } .total { font-size:20px; font-weight:700; }
   .muted { color:var(--muted); } svg text { fill: var(--text); font-size:11px; }
   #status { font-size:13px; color:var(--muted); margin-top:6px; }
-  #film { position:fixed; left:12px; right:12px; top:12px; z-index:50; background:rgba(14,15,18,0.95); border:1px solid #00e5ff; border-radius:10px; padding:10px; font-size:14px; }
+  #film { position:fixed; left:12px; right:12px; top:12px; z-index:50; background:rgba(15,13,12,0.95); border:1px solid var(--accent); border-radius:4px; padding:10px; font-size:14px; }
   #film[hidden] { display:none; }
   .film-head { display:flex; gap:8px; align-items:center; justify-content:space-between; margin-bottom:6px; }
   #filmSay { margin-bottom:8px; }
-  #plan2d svg { touch-action: none; } #plan2d rect.movable { cursor: grab; stroke: #00e5ff; }
-  .hotspot { background:rgba(14,15,18,0.85); color:#eceef2; border:1px solid #00e5ff; border-radius:6px; padding:4px 6px; font-size:11px; line-height:1.3; text-align:left; font-weight:400; max-width:180px; }
+  #plan2d svg { touch-action: none; } #plan2d rect.movable { cursor: grab; stroke: var(--accent); }
+  .hotspot { background:rgba(15,13,12,0.85); color:#F0EDE5; border:1px solid var(--accent); border-radius:6px; padding:4px 6px; font-size:11px; line-height:1.3; text-align:left; font-weight:400; max-width:180px; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -51,7 +55,7 @@
 </head>
 <body>
 <header>
-  <h1>Downbeat</h1>
+  <div class="top"><h1>Downbeat</h1><button type="button" id="myShows" class="plain">My shows</button></div>
   <div class="sub">Say a show. Get real gear, a real budget and checks, placed in a real room, then walk it in AR.</div>
   <div class="sub" id="address"></div>
   <div class="btns" style="margin-top:8px"><button id="filmBtn" class="secondary">Film mode</button></div>
@@ -164,6 +168,13 @@
     </ul>
   </section>
 </main>
+<div id="dock">
+  <div class="dock-name"><b id="showName">Not saved yet</b><span id="saveState" role="status"></span></div>
+  <div class="dock-btns"><button type="button" id="saveBtn">Save show</button><button type="button" id="shareBtn" class="secondary">Share</button></div>
+</div>
+<dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+<dialog id="shelf" aria-labelledby="shelfTitle"></dialog>
+<div id="toast" role="status" hidden></div>
 <script type="module" src="/app.js"></script>
 <elevenlabs-convai id="a2" agent-id="agent_4101m565gjf0f6zv6sxqm6cxqqm7" style="display:none"></elevenlabs-convai>
 <script src="https://unpkg.com/@elevenlabs/convai-widget-embed@0.20.0/dist/index.js" async type="text/javascript"></script>

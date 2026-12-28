@@ -39,7 +39,7 @@ function ring(it) {
 
 const COLORS = {
   deck: [70, 70, 70], truss: [190, 190, 190], scrim: [255, 255, 255, 0.35], backdrop: [10, 10, 10],
-  projector: [40, 110, 255], foh: [120, 80, 40], speaker: [20, 20, 20], wash: [255, 140, 0], stand: [60, 60, 60], floor: [0, 229, 255, 0.15],
+  projector: [40, 110, 255], foh: [120, 80, 40], speaker: [20, 20, 20], wash: [255, 140, 0], stand: [60, 60, 60], floor: [231, 106, 199, 0.15],
 };
 
 async function initArcgis(container, statusEl, cfg) {
