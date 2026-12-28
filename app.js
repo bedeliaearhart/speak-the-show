@@ -5,6 +5,8 @@ import { KNOWLEDGE } from './knowledge.js';
 import { loadGear } from './gear.js';
 import { toGlbUrl } from './ar.js';
 import { initMap, drawShow } from './map.js';
+import { toState, toTotals, fromState } from './saved.js';
+import { initShows } from './shows.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -44,11 +46,11 @@ function renderCables(show) {
 
 function renderFlow(show) {
   const n = (id) => show.items.filter((i) => i.id === id).length;
-  const box = (x, y, w, t, c = '#2a2d36') => `<rect x="${x}" y="${y}" width="${w}" height="34" rx="6" fill="${c}"/><text x="${x + 8}" y="${y + 21}">${esc(t)}</text>`;
-  const arrow = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#00e5ff" stroke-width="2" marker-end="url(#a)"/>`;
+  const box = (x, y, w, t, c = '#2A2624') => `<rect x="${x}" y="${y}" width="${w}" height="34" rx="6" fill="${c}"/><text x="${x + 8}" y="${y + 21}">${esc(t)}</text>`;
+  const arrow = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#E76AC7" stroke-width="2" marker-end="url(#a)"/>`;
   $('flow').innerHTML = `<svg viewBox="0 0 520 230" width="100%" style="min-width:420px">
-    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#00e5ff"/></marker></defs>
-    ${box(10, 20, 150, 'Media server laptop')}${box(200, 20, 120, 'Projector')}${box(360, 20, 150, 'Scrim (hologram)', '#0b4f57')}
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#E76AC7"/></marker></defs>
+    ${box(10, 20, 150, 'Media server laptop')}${box(200, 20, 120, 'Projector')}${box(360, 20, 150, 'Scrim (hologram)', '#5A2A4C')}
     ${arrow(160, 37, 198, 37)}${arrow(320, 37, 358, 37)}
     ${box(10, 95, 150, 'Mixer / audio out')}${box(200, 95, 150, `${n('speaker')} x K12.2 speakers`)}
     ${arrow(160, 112, 198, 112)}
@@ -102,6 +104,7 @@ async function rebuild3d(msg) {
   mapReady.then((ok) => ok && drawShow(current));
   $('status').textContent = msg;
   $('undo').disabled = !past.length; $('redo').disabled = !future.length;
+  shows.changed();
 }
 function undo() { if (!past.length) return; future.push(snap()); restore(past.pop()); }
 function redo() { if (!future.length) return; past.push(snap()); restore(future.pop()); }
@@ -183,6 +186,42 @@ $('specs').onclick = () => {
   $('mv').querySelectorAll('.hotspot').forEach((h) => { h.hidden = !specsOn; });
 };
 
+// Puts a finished plan on the page, whether it was just planned or opened from My shows.
+let words = {}; // the description and the written walkthrough that go with the current plan
+async function present(show, about) {
+  current = show;
+  words = about;
+  original = show.items.map((o) => [o.x, o.y]); past = []; future = [];
+  $('undo').disabled = true; $('redo').disabled = true;
+  renderChecks(show); renderBudget(show); renderCables(show); renderFlow(show); renderPlan2d(show); renderSoftware(about.software);
+  $('summary').textContent = about.summary;
+  $('steps').innerHTML = about.steps.map((s) => `<li><b>${esc(s.title)}:</b> ${esc(s.text)}</li>`).join('');
+  const oldSrc = $('mv').src;
+  $('mv').src = await toGlbUrl(show);
+  if (oldSrc && oldSrc.startsWith('blob:')) URL.revokeObjectURL(oldSrc);
+  renderHotspots(show);
+  mapReady.then((ok) => ok && drawShow(show));
+}
+
+// Opens a saved plan: the form, the room and every moved piece go back to how they were.
+async function openState(state) {
+  await gearReady;
+  const { show, fits } = fromState(state);
+  $('concept').value = state.concept || '';
+  for (const id of ['widthM', 'frontDepthM', 'ceilingM', 'floorElevationM', 'backDepthM']) $(id).value = show.room[id];
+  $('ambientLux').value = show.params.ambientLux;
+  $('crowd').value = show.room.crowd;
+  $('projection').value = show.params.projection;
+  await present(show, { concept: state.concept || '', summary: state.summary || '', steps: Array.isArray(state.steps) ? state.steps : [], software: state.software || null });
+  $('status').textContent = fits ? 'Opened.' : 'Opened. The planner now builds this show from different pieces, so moved gear is back in its usual place.';
+}
+
+const shows = initShows({
+  getPlan: () => (current ? { state: toState(current, words), totals: toTotals(current) } : null),
+  openPlan: openState,
+  newPlan: () => { $('concept').value = ''; $('concept').focus(); $('status').textContent = 'Describe the new show, then tap Plan it.'; },
+});
+
 export async function planShow(text) {
   $('status').textContent = 'Planning...';
   let plan = {};
@@ -192,18 +231,9 @@ export async function planShow(text) {
   await gearReady;
   const lux = parseFloat($('ambientLux').value);
   const show = buildShow({ ...plan.params, projection: $('projection').value, ...(Number.isFinite(lux) ? { ambientLux: lux } : {}) }, room());
-  current = show;
-  original = show.items.map((o) => [o.x, o.y]); past = []; future = [];
-  $('undo').disabled = true; $('redo').disabled = true;
-  renderChecks(show); renderBudget(show); renderCables(show); renderFlow(show); renderPlan2d(show); renderSoftware(plan.software);
-  $('summary').textContent = plan.summary || (plan.fallback ? `Default stage shown (${plan.reason}).` : '');
-  $('steps').innerHTML = (plan.steps || []).map((s) => `<li><b>${esc(s.title)}:</b> ${esc(s.text)}</li>`).join('');
-  const oldSrc = $('mv').src;
-  $('mv').src = await toGlbUrl(show);
-  if (oldSrc && oldSrc.startsWith('blob:')) URL.revokeObjectURL(oldSrc);
-  renderHotspots(show);
-  mapReady.then((ok) => ok && drawShow(show));
+  await present(show, { concept: text, summary: plan.summary || (plan.fallback ? `Default stage shown (${plan.reason}).` : ''), steps: plan.steps || [], software: plan.software || null });
   $('status').textContent = `Planned: ${show.items.length} pieces, ${money(show.budget.low)} to ${money(show.budget.high)} plus quotes.`;
+  shows.changed();
   const reds = show.checks.filter((c) => c.status === 'red').map((c) => c.name);
   return `Planned a ${show.W.toFixed(1)} by ${show.D.toFixed(1)} meter stage. Budget ${money(show.budget.low)} to ${money(show.budget.high)} plus ${show.budget.quoteOnly} quotes. ` +
     (reds.length ? `Red checks: ${reds.join(', ')}.` : 'All checks pass or amber.');
@@ -235,4 +265,5 @@ $('talk').onclick = () => {
   sr.start();
 };
 
-planShow($('concept').value);
+// Start with the show in the address, then work left on this phone, then the example.
+shows.start().then(async (opened) => { if (!opened) await planShow($('concept').value); shows.ready(); });

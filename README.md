@@ -16,6 +16,14 @@ Live: https://molten-stage.vercel.app
 
 Checks: projector throw against room depth, image brightness against room light, ceiling clearance, power circuits, standing capacity, and height above ground (floor elevation plus item height).
 
+## Saving and sharing
+
+- Save show asks for a Career Navigator sign-in the first time. After that each change saves by itself.
+- Shows live in one private table beside the gear list. The page never talks to the database directly: `api/shows.js` calls functions that check the owner.
+- The private link opens `show.html`. It shows the stage, dates and size. It never shows the venue address or the description, and shows prices only when the owner includes them. Switching the link off kills it, and switching it on again makes a new one.
+- Until a change is saved, a copy stays in that browser, so a refresh or a lost connection does not lose it.
+- Extra spaces are saved as names only. The plan still covers one space.
+
 ## What is real and what is not
 
 - AR is aligned by hand to a taped spike mark, unanchored to GPS. GPS anchoring needs a native app (ArcGIS WorldScaleSceneView or Niantic VPS).
@@ -42,5 +50,5 @@ Checks: projector throw against room depth, image brightness against room light,
 ## Run the tests
 
 ```bash
-node --test checks.test.mjs gear.test.mjs
+node --test
 ```
